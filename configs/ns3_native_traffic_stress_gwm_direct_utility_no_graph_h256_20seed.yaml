@@ -1,0 +1,82 @@
+seed: 420
+num_seeds: 20
+simulation_time: 240
+time_step: 1.0
+num_nodes: 20
+area:
+  width: 1500
+  height: 1500
+altitude: 100
+mobility:
+  model: ns3_random_waypoint_replay
+  speed_min: 16
+  speed_max: 28
+communication:
+  radius: 450
+  bandwidth: 1.0
+  base_capacity: 10.0
+  random_loss_prob: 0.02
+  use_ns3_trace: true
+  ns3_trace_dir: data/ns3_traces/traffic_stress/seed_{seed}
+  ns3_native:
+    pdr_threshold: 0.60
+traffic:
+  num_flows: 10
+  packet_rate: 4.0
+  packet_size: 1024
+scenarios:
+  - label: ns3_traffic_stress
+    order: 0
+    speed_min: 16
+    speed_max: 28
+routing:
+  history_window: 5
+  prediction_horizon: 5
+  max_candidate_next_hops: 5
+  repair_delay_steps: 3
+  repair_overhead: 8
+  gwm_ablation:
+    no_pdr: true
+    no_path: true
+    no_lifetime: true
+    no_anchor: true
+    no_link_break: true
+    no_delay: true
+    no_queue: true
+    no_uncertainty: true
+    no_risk_gate: true
+    no_anchor_fallback: true
+  gwm_params:
+    confidence_margin: 0.0
+    confidence_pdr_min: 0.0
+    confidence_break_max: 1.0
+    confidence_uncertainty_max: 1.0
+    calibrated_confidence_min: 0.0
+    uncertainty_penalty: 0.0
+    switch_success_score_weight: 0.0
+    switch_success_min: 0.0
+    switch_success_low_penalty: 0.0
+    pairwise_switch_success_score_weight: 0.0
+    pairwise_switch_success_min: 0.0
+    pairwise_switch_success_low_penalty: 0.0
+    preemptive_switch: true
+    preemptive_interval: 1
+    preemptive_margin: 0.10
+    preemptive_switch_cost: 0.03
+    preemptive_min_avg_speed: 16.0
+    log_switch_outcomes: true
+world_model:
+  hidden_dim: 256
+  temporal: gru
+  feature_mode: simple
+  use_graph_encoder: false
+  target_mode: absolute_utility
+  calibrate_uncertainty: true
+  lr: 0.001
+  epochs: 24
+  train_simulation_time: 520
+  ranking_loss_weight: 0.0
+  ranking_margin: 0.05
+  utility_score_weight: 1.0
+  switch_gain_score_weight: 0.0
+  ensemble_size: 2

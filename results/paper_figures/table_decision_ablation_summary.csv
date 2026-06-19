@@ -1,0 +1,5 @@
+scenario,scan_label,pdr_mean,delay_mean,breaks_mean,overhead_mean,switches_mean,n
+high_mobility,base_no_decision,0.27517361111111105,0.06545835645,352.5,14315.85,59.55,20
+high_mobility,decision_replace_050,0.27619791666666665,0.06324923435,353.0,14822.85,132.9,20
+traffic_stress,base_no_decision,0.40439583333333334,0.1359826258,756.85,43491.2,255.4,20
+traffic_stress,decision_replace_050,0.4094270833333333,0.129033338,756.25,43994.7,406.4,20

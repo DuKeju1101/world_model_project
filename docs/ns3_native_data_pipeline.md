@@ -1,0 +1,88 @@
+# Native ns-3 Data Pipeline
+
+This project can replay native ns-3 generated mobility and link traces in the
+existing GWM training/evaluation loop.
+
+## 1. Prepare ns-3
+
+Use Linux or WSL. From a shell outside this repository:
+
+```bash
+git clone https://gitlab.com/nsnam/ns-3-dev.git
+cd ns-3-dev
+./ns3 configure --enable-examples --enable-tests
+./ns3 build
+```
+
+Set the project path and run the generator:
+
+```bash
+export PROJECT_ROOT=/mnt/c/Users/35113/Documents/Codex/2026-06-09/files-mentioned-by-the-user-gwm/work/gwm_routing
+bash "$PROJECT_ROOT/ns3/run_uav_gwm_dataset.sh"
+```
+
+The script copies `ns3/scratch/uav-gwm-dataset.cc` into the ns-3 `scratch`
+directory and generates:
+
+```text
+data/ns3_traces/high/seed_420/mobility.csv
+data/ns3_traces/high/seed_420/links.csv
+data/ns3_traces/high/seed_420/flow_stats.csv
+data/ns3_traces/high/seed_421/...
+data/ns3_traces/high/seed_422/...
+data/ns3_traces/high/trace_validation.csv
+```
+
+## 2. Validate the Trace
+
+From this repository:
+
+```powershell
+D:\Anaconda\envs\uav_llm\python.exe data\validate_ns3_trace.py `
+  data\ns3_traces\high\seed_420 `
+  data\ns3_traces\high\seed_421 `
+  data\ns3_traces\high\seed_422 `
+  --output data\ns3_traces\high\trace_validation.csv
+```
+
+Check that:
+
+- `mean_density` is not near zero.
+- `active_link_pdr_mean` is not too close to 0 or 1.
+- `max_time` is at least `train_simulation_time + prediction_horizon`.
+
+## 3. Run GWM on Native ns-3 Traces
+
+```powershell
+D:\Anaconda\envs\uav_llm\python.exe experiments\run_small_experiment.py `
+  --config configs\ns3_native_true_graph_aux_high_3seed.yaml `
+  --output-dir results\ns3_native_true_graph_aux_high_3seed_nooracle `
+  --routers shortest_path gpsr_like link_lifetime gwm_routing
+```
+
+Then run the no-preemptive ablation by copying the config and setting:
+
+```yaml
+routing:
+  gwm_params:
+    preemptive_switch: false
+```
+
+## Trace Format
+
+`mobility.csv`
+
+```text
+time,node,x,y,z,vx,vy,vz
+```
+
+`links.csv`
+
+```text
+time,src,dst,distance,rxPowerDbm,snrDb,pdr,delay,contention,reachable
+```
+
+The Python replay provider uses `mobility.csv` for node positions/velocities and
+`links.csv` for adjacency, PDR, link loss, MAC delay, and contention. These
+values directly affect GWM labels, candidate features, route break events, and
+packet delivery.

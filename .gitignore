@@ -1,0 +1,41 @@
+# Python / local environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local IDE / OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Large generated datasets and traces
+data/
+
+# Keep only paper-ready result artifacts under results/paper_figures.
+results/*
+!results/paper_figures/
+!results/paper_figures/**
+
+# Large or transient experiment artifacts
+*.log
+*.tmp
+*.bak
+
+# Model checkpoints / binary artifacts
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npy
+*.npz
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+*.7z
