@@ -1,0 +1,79 @@
+\documentclass[a4paper,fleqn]{cas-dc}
+
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{url}
+\usepackage{xcolor}
+
+\graphicspath{{figures/}}
+\sisetup{detect-all,round-mode=places,round-precision=4}
+
+\begin{document}
+\let\WriteBookmarks\relax
+\def\floatpagepagefraction{1}
+\def\textpagefraction{.001}
+
+\shorttitle{Future-aware path utility routing for UAV ad hoc networks}
+\shortauthors{Author et al.}
+
+\title[mode=title]{Future-aware path utility modeling for preemptive routing in UAV ad hoc networks}
+
+% TODO: Replace all author and affiliation placeholders before submission.
+\author[1]{First Author}[orcid=0000-0000-0000-0000]
+\cormark[1]
+\ead{corresponding.author@example.com}
+\credit{Conceptualization, Methodology, Software, Validation, Writing -- original draft}
+
+\author[1]{Second Author}
+\ead{second.author@example.com}
+\credit{Supervision, Methodology, Writing -- review and editing}
+
+\affiliation[1]{organization={TODO: Department and University},
+  addressline={TODO: Street address},
+  city={TODO: City},
+  postcode={TODO: Postcode},
+  country={China}}
+
+\cortext[1]{Corresponding author.}
+
+\begin{abstract}
+Highly dynamic flying ad hoc networks experience route failures and congestion changes faster than reactive routing can repair them. Existing topology-based and reinforcement-learning routing policies mainly optimize current-state decisions and therefore have limited ability to distinguish paths that appear similar now but diverge in future delivery performance. This paper presents a direct-utility world-model routing framework that predicts the future end-to-end utility of candidate paths and uses a decision-focused classifier to trigger preemptive route switching only when the predicted alternative is likely to outperform the current route. A gated recurrent unit processes a five-step history of path, mobility, queue, and link-quality features and estimates five-step delivery, delay, break, and repair outcomes. The model is trained on native ns-3 traces and evaluated under a strict seed holdout protocol using 10 training seeds and 20 unseen evaluation seeds per scenario. Across calibrated, high-mobility, and traffic-stress scenarios, the proposed method achieves packet delivery ratios of 0.3556, 0.2762, and 0.4094, respectively. It outperforms AODV-style, OLSR-style, and GPSR-style baselines on all paired evaluation seeds. Against stronger DQN-based predictive routing, the gain is not significant in the calibrated scenario, but becomes significant under high mobility and traffic stress. Mechanism analysis shows that the improvement is associated with more successful preemptive switches and larger cumulative future delivery gain. Ablations further establish that anticipatory switching and absolute future-utility supervision are the main sources of improvement. The resulting operating curve exposes an explicit reliability--overhead trade-off rather than claiming simultaneous dominance on every metric.
+\end{abstract}
+
+\begin{highlights}
+\item A path-level world model predicts five-step future route utility.
+\item A decision-focused gate triggers beneficial preemptive route switches.
+\item Strict holdout tests use 20 unseen ns-3 seeds in three FANET scenarios.
+\item Delivery gains are significant under mobility and traffic stress.
+\end{highlights}
+
+\begin{keywords}
+flying ad hoc network \sep UAV routing \sep world model \sep predictive routing \sep preemptive switching \sep ns-3
+\end{keywords}
+
+\maketitle
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_system_model}
+\input{sections/04_method}
+\input{sections/05_experiments}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\section*{Data availability}
+The source code, experiment configurations, and paper-ready aggregate results are available in the project repository. The full ns-3 traces and decision-level logs are not included in the repository because of their size; generation scripts and seed ranges are provided to reproduce them.
+
+\section*{Declaration of competing interest}
+The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\printcredits
+
+\bibliographystyle{cas-model2-names}
+\bibliography{references}
+
+\end{document}

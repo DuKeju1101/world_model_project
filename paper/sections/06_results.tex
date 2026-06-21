@@ -1,0 +1,108 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{End-to-end delivery performance}
+
+Table~\ref{tab:main-results} and Fig.~\ref{fig:main-pdr} report the 20-seed PDR results. GWM-direct consistently outperforms shortest path and DQN next-hop. Its advantage over the stronger predictive DQN policies depends on scenario pressure. In the calibrated scenario, the difference from DQN+PDS is only 0.00076 and is not significant ($p=0.896$). Under high mobility, GWM-direct improves PDR over DQN+PDS by 0.00476, with 17 wins, two losses, and one tie ($p=2.93\times10^{-4}$). Under traffic stress, the gain is 0.00485, with 18 wins, one loss, and one tie ($p=1.55\times10^{-4}$). Against DQN hybrid, the corresponding gains are 0.00561 and 0.00532 in the two stress scenarios.
+
+\begin{table*}[width=\textwidth,cols=6,pos=t]
+\caption{Mean PDR over 20 unseen evaluation seeds. Best values are in bold.}
+\label{tab:main-results}
+\begin{tabular*}{\tblwidth}{@{}LLLLLL@{}}
+\toprule
+Scenario & GWM-direct & DQN+PDS & DQN hybrid & DQN next-hop & Shortest path\\
+\midrule
+Calibrated & \textbf{0.3556} & 0.3548 & 0.3538 & 0.3350 & 0.3219\\
+High mobility & \textbf{0.2762} & 0.2714 & 0.2706 & 0.2607 & 0.2532\\
+Traffic stress & \textbf{0.4094} & 0.4046 & 0.4041 & 0.3748 & 0.3696\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig1_main_pdr_20seed.pdf}
+\caption{Mean PDR and 95\% confidence intervals over 20 held-out seeds.}
+\label{fig:main-pdr}
+\end{figure*}
+
+Figure~\ref{fig:paired} visualizes the paired PDR gains. The calibrated result indicates that predictive policies are already competitive when network pressure is moderate; the world model becomes more useful when topology or traffic evolves faster than present-state routing can accommodate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig2_paired_pdr_delta.pdf}
+\caption{Paired PDR difference between GWM-direct and each baseline.}
+\label{fig:paired}
+\end{figure}
+
+\subsection{Comparison with conventional routing principles}
+
+Figure~\ref{fig:traditional} compares GWM-direct with the AODV-style, OLSR-style, and GPSR-style baselines. GWM-direct wins on all 20 paired seeds against each policy in every scenario. Relative to AODV-style, the mean absolute PDR gains are 0.03368, 0.02295, and 0.03987 for calibrated, high-mobility, and traffic-stress conditions, respectively. All paired Wilcoxon tests are significant ($p\leq8.85\times10^{-5}$).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig8_traditional_baselines.pdf}
+\caption{PDR comparison with protocol-style conventional routing baselines.}
+\label{fig:traditional}
+\end{figure*}
+
+\subsection{Why preemptive switching helps}
+
+The switch-level evidence in Fig.~\ref{fig:mechanism} shows that the improvement is not caused by uniformly eliminating route breaks. Instead, GWM-direct identifies more beneficial preemptive opportunities. Under high mobility, it produces 85.45 successful switches per run and a cumulative future PDR gain of 6.6820, compared with 72.35 and 5.5031 for DQN+PDS. Under traffic stress, the corresponding values are 261.55 and 27.6236 for GWM-direct, versus 239.95 and 25.3291 for DQN+PDS.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{fig4_switch_mechanism.pdf}
+\caption{Mechanism evidence from realized five-step outcomes after preemptive decisions.}
+\label{fig:mechanism}
+\end{figure*}
+
+\subsection{Ablation studies}
+
+Table~\ref{tab:core-ablation} isolates two central design choices. Disabling preemptive switching reduces PDR from 0.2762 to 0.2623 under high mobility and from 0.4094 to 0.3739 under traffic stress. Replacing absolute utility with a relative switch-gain target performs even worse under high mobility and reaches only 0.3878 under traffic stress. GWM-direct wins all 20 paired seeds in both comparisons and scenarios.
+
+\begin{table}[width=\columnwidth,cols=4,pos=t]
+\caption{Core GWM ablation results (mean PDR).}
+\label{tab:core-ablation}
+\begin{tabular*}{\tblwidth}{@{}LLLL@{}}
+\toprule
+Scenario & Direct utility & No preemptive & Switch-gain target\\
+\midrule
+High mobility & \textbf{0.2762} & 0.2623 & 0.2460\\
+Traffic stress & \textbf{0.4094} & 0.3739 & 0.3878\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The decision classifier has a scenario-dependent effect. It changes high-mobility PDR from 0.2752 to 0.2762, which is small and not significant. Under traffic stress it raises PDR from 0.4044 to 0.4094, wins all 20 seeds, and reduces mean delay by approximately 0.00695. Thus, the classifier is most valuable when contention makes the consequence of a switch harder to infer from path utility alone.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig5_decision_classifier_ablation.pdf}
+\caption{Effect of the decision-focused preemptive switch classifier.}
+\label{fig:decision-ablation}
+\end{figure}
+
+\subsection{Training-data scaling and model capacity}
+
+Increasing the training partition from two to ten seeds improves high-mobility PDR from 0.2706 to 0.2762. Traffic-stress performance is non-monotonic at small sample sizes but increases to 0.4094 with all ten seeds, compared with 0.3953 and 0.3928 for two and five seeds. The ten-seed model wins all paired evaluation seeds against both smaller training sets in traffic stress.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig7_training_data_scaling.pdf}
+\caption{PDR as the number of world-model training seeds increases.}
+\label{fig:data-scaling}
+\end{figure}
+
+A separate ten-seed screen tests whether simple capacity scaling explains the remaining gap. The hidden-160 GRU reaches 0.4114 PDR; hidden sizes 256 and 320 both reach approximately 0.4039. A hidden-160 temporal-attention model reaches 0.4109 while reducing delay, overhead, and switches. These results do not support replacing the main model with a larger GRU.
+
+\subsection{Reliability--overhead operating points}
+
+The main threshold 0.50 maximizes traffic-stress PDR but generates 406.4 switches and 43,994.7 overhead units per run. Raising the threshold to 0.70 reduces these values to 115.6 and 42,456.0, while PDR decreases to 0.3969. Figure~\ref{fig:tradeoff} therefore characterizes a controllable operating curve: aggressive switching favors reliability, whereas conservative switching limits control activity.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig3_gate_pdr_overhead_tradeoff.pdf}
+\caption{PDR, routing overhead, and preemptive switching at different decision thresholds.}
+\label{fig:tradeoff}
+\end{figure*}

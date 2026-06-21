@@ -1,0 +1,20 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Interpretation of the gains}
+
+The results support a conditional rather than universal advantage. When mobility and traffic pressure are moderate, DQN+PDS already captures enough predictive information that the additional world-model structure yields no significant PDR gain. Under high mobility, explicit future path evaluation helps distinguish routes with similar present connectivity but different near-term survivability. Under traffic stress, queue-aware delay and repair consequences further separate candidate paths, and the decision classifier becomes materially useful.
+
+The ablations sharpen this interpretation. Removing preemptive switching causes a much larger degradation than removing the decision classifier, showing that anticipation is the primary mechanism and classification is a refinement. Absolute utility is also a more stable target than switch gain. Relative gain depends on both the candidate and a moving anchor, which increases label variance; absolute path outcomes remain comparable across candidate sets and decision points.
+
+\subsection{Cost of reliability}
+
+GWM-direct does not dominate every metric. It produces more route changes and higher control overhead than conventional routing and the strongest DQN baselines. In traffic stress, its mean delay (0.1290) is also higher than DQN+PDS (0.1189), although it delivers more packets. This is a reliability--overhead trade-off, not a free improvement. The decision threshold provides an explicit deployment control: applications prioritizing successful delivery may use the 0.50 operating point, while bandwidth-constrained deployments may choose a higher threshold.
+
+\subsection{Limitations and validity}
+
+First, the conventional baselines reproduce the routing principles of AODV, OLSR, and GPSR within the common replay evaluator. They are not full protocol-stack implementations. Native ns-3 protocol comparisons would strengthen claims about deployable protocol behavior. Second, the evaluation contains 20 UAVs and three calibrated scenario families. The strict seed holdout measures stochastic generalization within these families, but does not establish transfer to different node counts, mobility models, radios, or environments.
+
+Third, the strongest configuration uses explicit path features rather than the tested graph encoder. The paper therefore attributes gains to future path-utility modeling and decision-focused switching, not to graph representation learning. Fourth, world-model labels use future simulator traces during offline training. Online execution uses only recent and current observations, but performance may deteriorate under distribution shifts not represented in training. Finally, the current implementation evaluates inference and routing outcomes but does not yet report embedded-device energy or wall-clock latency.
+
+These limitations suggest three immediate extensions: native protocol-stack baselines, topology-scale and mobility-model transfer, and edge-aware temporal graph models evaluated under the same strict holdout protocol.

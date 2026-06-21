@@ -1,0 +1,34 @@
+\section{System model and problem formulation}
+\label{sec:system}
+
+\subsection{Dynamic network model}
+
+At discrete time $t$, the FANET is represented by a directed graph $G_t=(V,E_t)$. The node set $V$ contains $N$ UAVs. A directed edge $(i,j)\in E_t$ is available when the corresponding ns-3 trace reports a reachable link. Each node has position $\mathbf{p}_{i,t}$, velocity $\mathbf{v}_{i,t}$, and queue state $q_{i,t}$. Each active edge is associated with an estimated packet-delivery probability $\rho_{ij,t}$, medium-access delay $d_{ij,t}$, and contention level $c_{ij,t}$.
+
+For a source--destination flow $(s,d)$, let $\mathcal{P}_t(s,d)$ be a bounded set of loop-free candidate paths. A path $P=(v_0=s,v_1,\ldots,v_L=d)$ is feasible at $t$ if each consecutive edge belongs to $E_t$. The current route is denoted $P_t^{\mathrm{cur}}$. The router may retain this route or preemptively replace it with $P\in\mathcal{P}_t(s,d)$ before a link failure is observed.
+
+\subsection{Future path outcomes}
+
+For a prediction horizon $H$, the realized rollout of path $P$ produces five normalized outcomes: mean end-to-end delivery probability $\bar{r}_{P,t}$, mean queue-aware delay $\bar{d}_{P,t}$, path-break frequency $b_{P,t}$, residual queue pressure $q_{P,t}$, and repair loss $\ell_{P,t}^{\mathrm{rep}}$. If the path is alive at future step $\tau$, its delivery probability is the product of link delivery probabilities,
+\begin{equation}
+ r_{P,t+\tau}=\prod_{(i,j)\in P}\rho_{ij,t+\tau}.
+\end{equation}
+The delay combines traced link delay with service waiting time inferred from the queue state. A broken path contributes zero delivery and the maximum normalized delay at that step. Repair loss increases with both break frequency and the configured repair delay and control cost.
+
+The absolute future utility used for supervision is
+\begin{equation}
+\begin{split}
+ U_{P,t}={}&1.20\bar{r}_{P,t}-0.35\bar{d}_{P,t}-0.45b_{P,t}\\
+ &-0.18\ell_{P,t}^{\mathrm{rep}}-0.08q_{P,t}-0.02L.
+\end{split}
+\label{eq:utility}
+\end{equation}
+These coefficients are fixed across the reported scenarios. Equation~\eqref{eq:utility} prioritizes delivery while retaining explicit penalties for delay, route failure, repair, queueing, and path length.
+
+\subsection{Routing objective}
+
+The online objective is to maximize delivered traffic over an episode while controlling route-switch and signaling costs. At a decision point, the ideal preemptive action would select a path with positive realized gain
+\begin{equation}
+ \Delta U_{P,t}=U_{P,t}-U_{P_t^{\mathrm{cur}},t}>0.
+\end{equation}
+Future outcomes are unavailable online. The learning problem is therefore to estimate $U_{P,t}$ from recent observations and to determine whether the predicted alternative should replace the current route.

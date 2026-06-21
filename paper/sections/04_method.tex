@@ -1,0 +1,40 @@
+\section{Direct-utility world-model routing}
+\label{sec:method}
+
+\subsection{Candidate paths and temporal features}
+
+For each flow, at most five candidate paths are constructed from the current connectivity graph. For candidate path $P$, the feature vector contains 19 normalized quantities covering: source-to-next-hop distance, remaining destination distance, source-to-destination distance, relative speed, source and next-hop queues, graph density, next-hop degree, hop ratio, bottleneck and mean predicted link lifetime, mean and maximum normalized edge distance, mean path queue, minimum and mean link PDR, mean and maximum MAC delay, and mean contention. A separate history is maintained per source, destination, and candidate next hop. The latest $W=5$ vectors form $\mathbf{X}_{P,t}\in\mathbb{R}^{W\times19}$.
+
+This explicit path representation was retained because it produced the strongest held-out routing result. It should not be confused with the graph-encoder variant examined during model development.
+
+\subsection{Multi-outcome temporal world model}
+
+Each feature vector is encoded by a two-layer multilayer perceptron and processed by a GRU with hidden size 160:
+\begin{align}
+ \mathbf{z}_{P,k} &= f_{\theta}(\mathbf{x}_{P,k}),\\
+ \mathbf{h}_{P,k} &= \operatorname{GRU}_{\theta}(\mathbf{z}_{P,k},\mathbf{h}_{P,k-1}),\\
+ \hat{\mathbf{y}}_{P,t} &= g_{\theta}(\mathbf{h}_{P,t}).
+\end{align}
+The output vector estimates absolute utility, break frequency, normalized delay, delivery probability, and queue pressure over $H=5$ future steps. Training minimizes mean-squared error over these outcomes. Adam is used with learning rate $10^{-3}$ for 24 epochs and batch size 128. Two independently initialized models form an ensemble. Their mean is used for prediction, while the standard deviation of predicted utility supplies an uncertainty feature.
+
+The primary ranking rule is deliberately direct:
+\begin{equation}
+ P_t^{\star}=\arg\max_{P\in\mathcal{P}_t(s,d)}\widehat{U}_{P,t}.
+\label{eq:ranking}
+\end{equation}
+No hand-tuned progress, anchor bonus, or explicit uncertainty penalty is added to Eq.~\eqref{eq:ranking} in the main configuration.
+
+\subsection{Decision-focused preemptive switching}
+
+Always replacing the current route with $P_t^{\star}$ can amplify prediction error and control overhead. We therefore learn a switch-success classifier from actual preemptive decision logs. For each logged decision, the input includes the proposed and current route scores. It also includes predicted utility, PDR, break probability, uncertainty, calibrated confidence, and the corresponding pairwise differences. The binary label is one when the realized future utility gain of the proposed route is positive.
+
+A gradient-boosting classifier with 180 depth-two estimators maps these features to a switch-success probability $\hat{p}_{t}^{\mathrm{sw}}$. In the main operating point, the proposed path replaces the current path when
+\begin{equation}
+ \hat{p}_{t}^{\mathrm{sw}}\geq 0.50.
+\label{eq:gate}
+\end{equation}
+Higher thresholds produce more conservative operating points. This design aligns the classifier's inputs, label, and deployment context with the actual online decision rather than a static candidate-versus-anchor comparison.
+
+\subsection{Training and online operation}
+
+World-model training samples are generated only from training seeds. For every candidate at each eligible step, the simulator replays the next five traced states, computes Eq.~\eqref{eq:utility}, and stores the corresponding feature history. The decision classifier is then trained from preemptive evaluations collected on the same training-seed partition. During evaluation, neither model is updated. The router ranks candidates, computes the switch probability, and either retains the current route or initiates a preemptive replacement. A broken cached route incurs three repair steps and eight control-overhead units, preventing an unrealistically free next-packet recomputation.

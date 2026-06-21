@@ -1,0 +1,9 @@
+*.aux
+*.abs
+*.bbl
+*.blg
+*.log
+*.out
+*.xdv
+*.synctex.gz
+preview.png
