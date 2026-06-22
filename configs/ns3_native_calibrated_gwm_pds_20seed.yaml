@@ -57,6 +57,8 @@ routing:
     preemptive_decision_min: 0.60
     log_switch_outcomes: true
 world_model:
+  require_torch: true
+  training_state_mode: mobility_only_legacy
   hidden_dim: 160
   temporal: gru
   feature_mode: simple

@@ -1,7 +1,9 @@
-# Native ns-3 Data Pipeline
+# ns-3 Trace-Driven Data Pipeline
 
-This project can replay native ns-3 generated mobility and link traces in the
-existing GWM training/evaluation loop.
+This project replays ns-3-generated mobility and radio-state traces in the
+PWM-Route training/evaluation loop. The scratch generator derives per-link PDR,
+delay, and contention from radio states with its documented logistic model.
+FlowMonitor output is retained for diagnostics but is not consumed by replay.
 
 ## 1. Prepare ns-3
 
@@ -18,19 +20,19 @@ Set the project path and run the generator:
 
 ```bash
 export PROJECT_ROOT=/mnt/c/Users/35113/Documents/Codex/2026-06-09/files-mentioned-by-the-user-gwm/work/gwm_routing
-bash "$PROJECT_ROOT/ns3/run_uav_gwm_dataset.sh"
+export NS3_ROOT="$PWD"
+bash "$PROJECT_ROOT/ns3/generate_paper_traces.sh"
 ```
 
 The script copies `ns3/scratch/uav-gwm-dataset.cc` into the ns-3 `scratch`
-directory and generates:
+directory and generates seeds 420--449 for all three scenarios:
 
 ```text
-data/ns3_traces/high/seed_420/mobility.csv
-data/ns3_traces/high/seed_420/links.csv
-data/ns3_traces/high/seed_420/flow_stats.csv
-data/ns3_traces/high/seed_421/...
-data/ns3_traces/high/seed_422/...
-data/ns3_traces/high/trace_validation.csv
+data/ns3_traces/calibrated/seed_420/{mobility,links,flow_stats}.csv
+data/ns3_traces/high_mobility/seed_420/{mobility,links,flow_stats}.csv
+data/ns3_traces/traffic_stress/seed_420/{mobility,links,flow_stats}.csv
+data/ns3_traces/<scenario>/seed_421/.../seed_449/...
+data/ns3_traces/<scenario>/trace_validation.csv
 ```
 
 ## 2. Validate the Trace
@@ -51,16 +53,18 @@ Check that:
 - `active_link_pdr_mean` is not too close to 0 or 1.
 - `max_time` is at least `train_simulation_time + prediction_horizon`.
 
-## 3. Run GWM on Native ns-3 Traces
+## 3. Run PWM-Route on the Traces
 
 ```powershell
 D:\Anaconda\envs\uav_llm\python.exe experiments\run_small_experiment.py `
-  --config configs\ns3_native_true_graph_aux_high_3seed.yaml `
-  --output-dir results\ns3_native_true_graph_aux_high_3seed_nooracle `
-  --routers shortest_path gpsr_like link_lifetime gwm_routing
+  --config configs\ns3_native_calibrated_gwm_direct_utility_no_graph_20seed.yaml `
+  --output-dir results\calibrated_20seed `
+  --routers shortest_path greedy_geographic link_lifetime gwm_routing
 ```
 
-Then run the no-preemptive ablation by copying the config and setting:
+Final configurations set `world_model.require_torch: true`, so a broken or
+missing Torch installation causes an explicit error instead of an sklearn
+fallback. For a no-preemptive ablation, copy the configuration and set:
 
 ```yaml
 routing:

@@ -20,7 +20,7 @@ def load_config(path):
 
 def run_probe(base_config, cases, seed, simulation_time):
     rows = []
-    routers = ["shortest_path", "gpsr_like", "link_lifetime"]
+    routers = ["shortest_path", "greedy_geographic", "link_lifetime"]
     for case in cases:
         name, radius, trace_dir = case.split("|", 2)
         cfg = deepcopy(base_config)

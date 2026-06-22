@@ -103,6 +103,14 @@ def run(config_path, output_dir, routers=None):
         pred_metrics["ensemble_member"] = model_idx
         models.append(model)
         metrics_rows.append(pred_metrics)
+    require_torch = bool(config.get("world_model", {}).get("require_torch", False))
+    if require_torch:
+        backends = {getattr(model, "backend", "unknown") for model in models}
+        if backends != {"torch_gru"}:
+            raise RuntimeError(
+                "world_model.require_torch=true, but the trained ensemble used "
+                f"backend(s) {sorted(backends)}. Repair the Torch installation before running."
+            )
     use_graph_encoder = all(k in samples for k in ("node_x", "adj", "path_mask", "anchors"))
     pred_metrics = dict(pd.DataFrame(metrics_rows).mean(numeric_only=True))
     pred_metrics["model"] = models[0].backend
@@ -225,7 +233,7 @@ def run(config_path, output_dir, routers=None):
     }
     routers = routers or config.get(
         "routers",
-        ["shortest_path", "gpsr_like", "link_lifetime", "gwm_routing", "oracle_stability", "oracle_qos"],
+        ["shortest_path", "greedy_geographic", "link_lifetime", "gwm_routing", "oracle_stability", "oracle_qos"],
     )
     rows = []
     decision_rows = []

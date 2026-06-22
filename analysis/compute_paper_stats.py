@@ -16,10 +16,23 @@ OUT_DIR = ROOT / "results" / "paper_figures"
 
 TARGETS = [
     ("shortest_path", "Shortest"),
-    ("dqn_next_hop", "DQN next-hop"),
-    ("dqn_classifier_060", "DQN+PDS"),
-    ("dqn_hybrid_005_060", "DQN hybrid"),
+    ("dqn_next_hop", "MLP value"),
+    ("dqn_classifier_060", "MLP-Reg+PDS"),
+    ("dqn_hybrid_005_060", "MLP-Reg hybrid"),
 ]
+
+
+def holm_adjust(p_values: pd.Series) -> pd.Series:
+    """Return family-wise Holm-adjusted p-values in the original order."""
+    values = np.asarray(p_values, dtype=float)
+    order = np.argsort(values)
+    adjusted = np.empty_like(values)
+    running_max = 0.0
+    m = len(values)
+    for rank, idx in enumerate(order):
+        running_max = max(running_max, (m - rank) * values[idx])
+        adjusted[idx] = min(1.0, running_max)
+    return pd.Series(adjusted, index=p_values.index)
 
 
 def exact_two_sided_sign_p(wins: int, losses: int) -> float:
@@ -77,6 +90,8 @@ def main() -> None:
         for baseline, _label in TARGETS:
             rows.append(paired_stats(df, scenario, baseline))
     out = pd.DataFrame(rows)
+    out["wilcoxon_p_holm"] = holm_adjust(out["wilcoxon_p"])
+    out["significant_holm_005"] = out["wilcoxon_p_holm"] < 0.05
     out.to_csv(OUT_DIR / "table_paired_stat_tests.csv", index=False)
     print(out.to_string(index=False))
 

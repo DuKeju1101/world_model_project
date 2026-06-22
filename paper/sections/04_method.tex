@@ -26,7 +26,7 @@ No hand-tuned progress, anchor bonus, or explicit uncertainty penalty is added t
 
 \subsection{Decision-focused preemptive switching}
 
-Always replacing the current route with $P_t^{\star}$ can amplify prediction error and control overhead. We therefore learn a switch-success classifier from actual preemptive decision logs. For each logged decision, the input includes the proposed and current route scores. It also includes predicted utility, PDR, break probability, uncertainty, calibrated confidence, and the corresponding pairwise differences. The binary label is one when the realized future utility gain of the proposed route is positive.
+Always replacing the current route with $P_t^{\star}$ can amplify prediction error and routing cost. We therefore learn a switch-success classifier from preemptive decision logs. For each logged decision, the input includes the proposed and current route scores, predicted utility, PDR, break probability, uncertainty, calibrated confidence, and their pairwise differences. The binary label is one when the proposed route has positive five-step counterfactual utility gain under the same future trace. This is an expected-outcome label computed from recorded link states, not an observed packet-level outcome from two routes executed simultaneously.
 
 A gradient-boosting classifier with 180 depth-two estimators maps these features to a switch-success probability $\hat{p}_{t}^{\mathrm{sw}}$. In the main operating point, the proposed path replaces the current path when
 \begin{equation}

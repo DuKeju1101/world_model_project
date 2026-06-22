@@ -1,0 +1,54 @@
+seed: 7
+num_seeds: 2
+simulation_time: 45
+time_step: 1.0
+num_nodes: 12
+area:
+  width: 900
+  height: 900
+altitude: 100
+mobility:
+  model: random_waypoint
+  speed_min: 8
+  speed_max: 16
+communication:
+  radius: 350
+  bandwidth: 1.0
+  base_capacity: 10.0
+  random_loss_prob: 0.02
+  use_ns3_trace: false
+traffic:
+  num_flows: 3
+  packet_rate: 1.0
+  packet_size: 1024
+scenarios:
+  - label: smoke
+    order: 0
+    speed_min: 8
+    speed_max: 16
+routing:
+  history_window: 4
+  prediction_horizon: 4
+  max_candidate_next_hops: 4
+  repair_delay_steps: 2
+  repair_overhead: 4
+  gwm_params:
+    preemptive_switch: true
+    preemptive_interval: 2
+    preemptive_margin: 0.05
+world_model:
+  hidden_dim: 32
+  temporal: gru
+  feature_mode: simple
+  use_graph_encoder: false
+  target_mode: absolute_utility
+  calibrate_uncertainty: false
+  require_torch: false
+  lr: 0.001
+  epochs: 2
+  train_simulation_time: 60
+  ranking_loss_weight: 0.0
+  ranking_margin: 0.05
+  utility_score_weight: 1.0
+  switch_gain_score_weight: 0.0
+  ensemble_size: 1

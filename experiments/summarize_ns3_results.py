@@ -27,13 +27,13 @@ def main():
     full_runs = pd.read_csv(Path(args.full) / "all_runs.csv")
     gwm = full_runs[full_runs.router == "gwm_routing"][["seed", "pdr"]].rename(columns={"pdr": "gwm_pdr"})
     paired = gwm.copy()
-    for router in ["shortest_path", "gpsr_like", "link_lifetime"]:
+    for router in ["shortest_path", "greedy_geographic", "link_lifetime"]:
         paired = paired.merge(
             full_runs[full_runs.router == router][["seed", "pdr"]].rename(columns={"pdr": f"{router}_pdr"}),
             on="seed",
         )
     rows = []
-    for router in ["shortest_path", "gpsr_like", "link_lifetime"]:
+    for router in ["shortest_path", "greedy_geographic", "link_lifetime"]:
         diff = paired["gwm_pdr"] - paired[f"{router}_pdr"]
         rows.append(
             {

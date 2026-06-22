@@ -13,8 +13,11 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Large generated datasets and traces
-data/
+# Large generated datasets and traces. Keep the generators and validators tracked.
+data/*
+!data/__init__.py
+!data/generate_dataset.py
+!data/validate_ns3_trace.py
 
 # Keep only paper-ready result artifacts under results/paper_figures.
 results/*
@@ -33,6 +36,10 @@ results/*
 *.pkl
 *.npy
 *.npz
+
+# LaTeX build intermediates
+*.fdb_latexmk
+*.fls
 
 # Archive files
 *.zip

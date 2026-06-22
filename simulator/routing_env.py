@@ -26,9 +26,9 @@ from simulator.ns3_trace import CsvNs3TraceProvider, Ns3LikeTraceProvider
 
 ROUTERS = {
     "shortest_path": shortest_path_next_hop,
-    "aodv_like": shortest_path_next_hop,
-    "olsr_like": shortest_path_next_hop,
-    "gpsr_like": gpsr_next_hop,
+    "cached_shortest": shortest_path_next_hop,
+    "per_packet_shortest": shortest_path_next_hop,
+    "greedy_geographic": gpsr_next_hop,
     "link_lifetime": link_lifetime_next_hop,
     "predictive_lifetime": link_lifetime_next_hop,
     "dqn_next_hop": dqn_next_hop,
@@ -546,7 +546,7 @@ class RoutingEnv:
             self.queues[a] += 0.35
         return bool(self.rng.random() < success_prob), delay
 
-    def run(self, router_name, model_bundle=None):
+    def run(self, router_name, model_bundle=None, state_collector=None):
         totals = StepMetrics()
         queue_samples = []
         route_cache = {}
@@ -565,13 +565,15 @@ class RoutingEnv:
                 future_states.append(future_env.state())
                 future_env.step_mobility_only()
         for _t in range(sim_time):
+            if state_collector is not None:
+                state_collector.append(self.state())
             before_adj = self.adj.copy()
             step = StepMetrics()
             for flow in self.flows:
                 packets = max(1, int(round(flow.packet_rate * self.dt)))
                 for _ in range(packets):
                     step.generated += 1
-                    if router_name == "olsr_like":
+                    if router_name == "per_packet_shortest":
                         route_cache.pop(flow.flow_id, None)
                     if repair_cooldowns.get(flow.flow_id, 0) > 0:
                         repair_cooldowns[flow.flow_id] -= 1
@@ -652,6 +654,8 @@ class RoutingEnv:
             queue_samples.append(float(np.mean(self.queues)))
             for name in vars(step):
                 setattr(totals, name, getattr(totals, name) + getattr(step, name))
+        if state_collector is not None:
+            state_collector.append(self.state())
         pdr = totals.delivered / max(totals.generated, 1)
         avg_delay = totals.delay_sum / max(totals.delivered, 1)
         return {

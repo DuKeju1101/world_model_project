@@ -29,12 +29,12 @@ def _target_index(samples, preferred_target="utility"):
     return 0
 
 
-def train_dqn_q_regressor(samples, hidden_dim=128, lr=1e-3, epochs=80, seed=42, target="utility"):
-    """Train an offline DQN-style next-hop Q regressor from rollout labels.
+def train_mlp_value_regressor(samples, hidden_dim=128, lr=1e-3, epochs=80, seed=42, target="utility"):
+    """Train a supervised single-frame MLP from rollout utility labels.
 
-    The model is deliberately simpler than the GWM: it predicts a scalar Q value
-    for the current candidate feature vector and does not use temporal state,
-    graph encoders, uncertainty calibration, or preemptive switch logs.
+    This is not DQN: it has no Bellman target, temporal-difference update, or
+    replay-buffer interaction. The legacy module and route IDs are retained so
+    historical result files remain readable.
     """
     x = np.asarray(samples["x"], dtype=np.float32)
     if x.ndim == 3:
@@ -70,7 +70,7 @@ def train_dqn_q_regressor(samples, hidden_dim=128, lr=1e-3, epochs=80, seed=42, 
     train_pred = model.predict(x_train)
     test_pred = model.predict(x_test) if len(x_test) else train_pred
     metrics = {
-        "backend": "sklearn_mlp_q_regressor",
+        "backend": "sklearn_mlp_value_regressor",
         "target": list(samples.get("target_names", []))[target_idx] if samples.get("target_names") else str(target),
         "train_mae": float(mean_absolute_error(y_train, train_pred)),
         "test_mae": float(mean_absolute_error(y_test, test_pred)) if len(x_test) else 0.0,
@@ -78,6 +78,10 @@ def train_dqn_q_regressor(samples, hidden_dim=128, lr=1e-3, epochs=80, seed=42, 
         "input_dim": int(x.shape[-1]),
     }
     return model, metrics
+
+
+# Backward-compatible name used by historical scripts and result IDs.
+train_dqn_q_regressor = train_mlp_value_regressor
 
 
 def predict_q(model, feature):

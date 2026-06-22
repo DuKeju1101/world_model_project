@@ -11,7 +11,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from data.generate_dataset import candidate_feature, generate_world_model_samples
-from models.dqn_next_hop import train_dqn_q_regressor
+from models.dqn_next_hop import train_mlp_value_regressor
 from simulator.routing_env import RoutingEnv
 
 
@@ -31,7 +31,7 @@ def build_dqn_bundle(config, train_seeds, history_window, output_dir):
     hidden_dim = int(wm.get("dqn_hidden_dim", wm.get("hidden_dim", 128)))
     epochs = int(wm.get("dqn_epochs", max(wm.get("epochs", 20) * 4, 80)))
     target = str(wm.get("dqn_target", "utility"))
-    q_model, metrics = train_dqn_q_regressor(
+    q_model, metrics = train_mlp_value_regressor(
         samples,
         hidden_dim=hidden_dim,
         lr=float(wm.get("lr", 1e-3)),

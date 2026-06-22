@@ -21,14 +21,14 @@ OUT_DIR = ROOT / "results" / "paper_figures"
 SCENARIO_LABELS = {
     "calibrated": "Calibrated",
     "high_mobility": "High mobility",
-    "traffic_stress": "Traffic stress",
+    "traffic_stress": "High load",
 }
 
 METHOD_LABELS = {
-    "gwm_direct_utility": "GWM-direct",
-    "dqn_classifier_060": "DQN+PDS",
-    "dqn_hybrid_005_060": "DQN hybrid",
-    "dqn_next_hop": "DQN next-hop",
+    "gwm_direct_utility": "PWM-Route",
+    "dqn_classifier_060": "MLP-Reg+PDS",
+    "dqn_hybrid_005_060": "MLP-Reg hybrid",
+    "dqn_next_hop": "MLP value",
     "shortest_path": "Shortest",
     "link_lifetime": "Link lifetime",
 }
@@ -123,7 +123,7 @@ def plot_paired_deltas(paired: pd.DataFrame) -> None:
     ax.axvline(0, color="#222222", linewidth=0.8)
     ax.set_yticks(list(y))
     ax.set_yticklabels(labels, fontsize=8)
-    ax.set_xlabel("Paired PDR gain of GWM-direct")
+    ax.set_xlabel("Paired PDR gain of PWM-Route")
     ax.grid(axis="x", alpha=0.25)
     ax.invert_yaxis()
     savefig(fig, "fig2_paired_pdr_delta")
@@ -151,7 +151,7 @@ def plot_gate_tradeoff(summary: pd.DataFrame, gate: pd.DataFrame) -> None:
             row = base.iloc[0]
             ax.scatter(row["overhead"], row["pdr"], s=36, color=COLORS[method], label=METHOD_LABELS[method])
         ax.set_title(SCENARIO_LABELS[scenario], fontsize=10)
-        ax.set_xlabel("Control overhead")
+        ax.set_xlabel("Routing cost (simulator units)")
         ax.grid(alpha=0.25)
     axes[0].set_ylabel("Packet delivery ratio")
     handles, labels = axes[-1].get_legend_handles_labels()
@@ -306,21 +306,31 @@ def plot_traditional_baselines() -> None:
     if not path.exists():
         return
     df = pd.read_csv(path)
+    df["method"] = df["method"].replace(
+        {
+            "aodv_like": "cached_shortest",
+            "olsr_like": "per_packet_shortest",
+            "gpsr_like": "greedy_geographic",
+            "dqn_classifier_060": "mlp_reg_pds",
+            "gwm_direct_utility": "pwm_route",
+        }
+    )
+    df["scenario"] = df["scenario"].replace({"high_load": "traffic_stress", "High load": "traffic_stress"})
     scenarios = ["calibrated", "high_mobility", "traffic_stress"]
-    methods = ["aodv_like", "olsr_like", "gpsr_like", "dqn_classifier_060", "gwm_direct_utility"]
+    methods = ["cached_shortest", "per_packet_shortest", "greedy_geographic", "mlp_reg_pds", "pwm_route"]
     labels = {
-        "aodv_like": "AODV-like",
-        "olsr_like": "OLSR-like",
-        "gpsr_like": "GPSR-like",
-        "dqn_classifier_060": "DQN+PDS",
-        "gwm_direct_utility": "GWM-direct",
+        "cached_shortest": "Cached shortest",
+        "per_packet_shortest": "Per-packet shortest",
+        "greedy_geographic": "Greedy geographic",
+        "mlp_reg_pds": "MLP-Reg+PDS",
+        "pwm_route": "PWM-Route",
     }
     colors = {
-        "aodv_like": "#2ca02c",
-        "olsr_like": "#17becf",
-        "gpsr_like": "#7f7f7f",
-        "dqn_classifier_060": "#ff7f0e",
-        "gwm_direct_utility": COLORS["gwm_direct_utility"],
+        "cached_shortest": "#2ca02c",
+        "per_packet_shortest": "#17becf",
+        "greedy_geographic": "#7f7f7f",
+        "mlp_reg_pds": "#ff7f0e",
+        "pwm_route": COLORS["gwm_direct_utility"],
     }
     fig, ax = plt.subplots(figsize=(8.8, 4.0))
     width = 0.15

@@ -9,7 +9,7 @@ For a source--destination flow $(s,d)$, let $\mathcal{P}_t(s,d)$ be a bounded se
 
 \subsection{Future path outcomes}
 
-For a prediction horizon $H$, the realized rollout of path $P$ produces five normalized outcomes: mean end-to-end delivery probability $\bar{r}_{P,t}$, mean queue-aware delay $\bar{d}_{P,t}$, path-break frequency $b_{P,t}$, residual queue pressure $q_{P,t}$, and repair loss $\ell_{P,t}^{\mathrm{rep}}$. If the path is alive at future step $\tau$, its delivery probability is the product of link delivery probabilities,
+For a prediction horizon $H$, the trace-based counterfactual rollout of path $P$ produces five normalized outcomes: mean end-to-end delivery probability $\bar{r}_{P,t}$, mean queue-aware delay $\bar{d}_{P,t}$, path-break frequency $b_{P,t}$, residual queue pressure $q_{P,t}$, and repair loss $\ell_{P,t}^{\mathrm{rep}}$. If the path is alive at future step $\tau$, its delivery probability is the product of link delivery probabilities,
 \begin{equation}
  r_{P,t+\tau}=\prod_{(i,j)\in P}\rho_{ij,t+\tau}.
 \end{equation}
@@ -27,7 +27,7 @@ These coefficients are fixed across the reported scenarios. Equation~\eqref{eq:u
 
 \subsection{Routing objective}
 
-The online objective is to maximize delivered traffic over an episode while controlling route-switch and signaling costs. At a decision point, the ideal preemptive action would select a path with positive realized gain
+The online objective is to maximize delivered traffic over an episode while controlling route-switch and routing-cost penalties. At a decision point, the ideal preemptive action would select a path with positive counterfactual gain
 \begin{equation}
  \Delta U_{P,t}=U_{P,t}-U_{P_t^{\mathrm{cur}},t}>0.
 \end{equation}

@@ -66,6 +66,8 @@ routing:
     preemptive_min_avg_speed: 24.0
     log_switch_outcomes: true
 world_model:
+  require_torch: true
+  training_state_mode: mobility_only_legacy
   hidden_dim: 160
   temporal: gru
   feature_mode: simple

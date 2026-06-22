@@ -3,9 +3,9 @@
 
 \subsection{ns-3 trace generation and replay}
 
-Native ns-3 traces are generated using 20 UAV nodes with IEEE 802.11b ad hoc interfaces, random-waypoint mobility, log-distance propagation, and Nakagami fading. The deployment area is $1500\times1500$~m at an altitude of 100~m. Mobility and directed link states are sampled once per second. Each link record contains distance, received power, signal-to-noise ratio, PDR, MAC delay, contention, and reachability. The routing evaluator replays these states for 240~s episodes; world-model labels use 520~s of each training trace to provide temporal samples and future rollouts.
+Traces are generated in ns-3 using 20 UAV nodes with IEEE 802.11b ad hoc interfaces, random-waypoint mobility, log-distance propagation, and Nakagami fading. The deployment area is $1500\times1500$~m at an altitude of 100~m. Mobility and directed radio states are sampled once per second. Received power and signal-to-noise ratio come from the ns-3 channel configuration; per-link PDR, delay, and contention are then derived by the trace generator's documented logistic link model. Although FlowMonitor summaries are emitted, they are not consumed by the routing replay. The evaluator replays the mobility and link-state files for 240~s episodes; world-model labels use 520~s of each training trace to provide temporal samples and future rollouts.
 
-Table~\ref{tab:scenarios} summarizes the three evaluation scenarios. The calibrated scenario represents moderate mobility and load. High mobility increases the speed range while holding the traffic demand fixed. Traffic stress keeps the calibrated speed range but increases both the number of flows and packet rate.
+Table~\ref{tab:scenarios} summarizes the three evaluation scenarios. The calibrated scenario represents moderate mobility and offered load. High mobility increases the speed range while holding demand fixed. High load keeps the calibrated speed range but increases both the number of flows and packet rate. Because the replay does not model finite MAC queues or congestion drops, this third setting is a queue-delay and routing-pressure test, not a full congestion experiment.
 
 \begin{table}[width=\columnwidth,cols=4,pos=t]
 \caption{ns-3 scenario configuration.}
@@ -16,7 +16,7 @@ Scenario & Speed (m/s) & Flows & Rate (packet/s/flow)\\
 \midrule
 Calibrated & 16--28 & 6 & 2.5\\
 High mobility & 24--38 & 6 & 2.5\\
-Traffic stress & 16--28 & 10 & 4.0\\
+High load & 16--28 & 10 & 4.0\\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -27,10 +27,10 @@ Seeds 420--429 are used to train the world model and decision classifier. All fi
 
 \subsection{Baselines}
 
-The conventional policy set contains shortest path, link lifetime, and three protocol-style baselines. AODV-style performs on-demand shortest-path discovery and caches the route until failure; OLSR-style refreshes the shortest path proactively; GPSR-style performs greedy geographic forwarding. These are controlled implementations of the protocols' routing principles, not full ns-3 protocol-stack replicas.
+The present-state policy set contains cached shortest path, per-packet shortest path, link-lifetime routing, and greedy geographic forwarding. Cached shortest retains a globally computed route until failure; per-packet shortest recomputes it from the current replay graph; greedy geographic forwarding selects only a neighbor closer to the destination and has no perimeter-recovery phase. These controlled heuristics are intentionally not labeled AODV, OLSR, or GPSR because they omit protocol messages, distributed state, timers, and recovery procedures.
 
-The learning-based set contains a DQN next-hop policy and a DQN policy with predictive switching, denoted DQN+PDS. It also contains a DQN hybrid policy that combines learned values with heuristic correction. DQN+PDS and DQN hybrid are the strongest non-world-model baselines in the study.
+The learning-based set uses a single-frame MLP trained by supervised regression on the same utility target as the world model. We report the plain MLP value policy, MLP-Reg+PDS with predictive switching, and an MLP-Reg hybrid with heuristic correction. These models do not use Bellman targets, temporal-difference updates, or replay-buffer reinforcement learning and are therefore not described as DQN. MLP-Reg+PDS and MLP-Reg hybrid are the strongest non-world-model baselines in the study.
 
 \subsection{Metrics and statistical analysis}
 
-PDR is the primary metric. We additionally report average end-to-end delay of delivered packets, route breaks, routing overhead, and the number of preemptive switches. Aggregate means are accompanied by 95\% confidence intervals. Pairwise comparisons use matched seeds, report wins/losses/ties and mean paired differences, and apply a two-sided Wilcoxon signed-rank test. Mechanism analysis measures switch success, future PDR gain, and future break reduction over the same five-step outcome window.
+PDR is the primary metric. We additionally report average end-to-end delay of delivered packets, route breaks, simulator routing-cost units, and the number of preemptive switches. Routing cost counts path-processing and fixed repair/switch penalties; it is not a measurement of transmitted control packets or bytes. Aggregate means are accompanied by 95\% confidence intervals. Pairwise comparisons use matched seeds, report wins/losses/ties and mean paired differences, and apply two-sided Wilcoxon signed-rank tests with Holm correction over the 12 main comparisons. Mechanism analysis uses five-step trace-based counterfactual switch success, future PDR gain, and future break reduction.

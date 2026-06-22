@@ -80,6 +80,15 @@ def build_model_bundle(config, seeds, history_window, output_dir):
         models.append(model)
         metrics_rows.append(metrics)
 
+    if bool(config.get("world_model", {}).get("require_torch", False)):
+        backends = {getattr(model, "backend", "unknown") for model in models}
+        allowed = {"torch_gru", "torch_attention"}
+        if not backends or not backends.issubset(allowed):
+            raise RuntimeError(
+                "world_model.require_torch=true, but the trained ensemble used "
+                f"backend(s) {sorted(backends)}. Repair the Torch installation before running."
+            )
+
     use_graph_encoder = all(k in samples for k in ("node_x", "adj", "path_mask", "anchors"))
     member_preds = np.asarray([_predict_samples(model, samples, use_graph_encoder) for model in models], dtype=float)
     mean_pred = member_preds.mean(axis=0)

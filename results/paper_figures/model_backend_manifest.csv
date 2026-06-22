@@ -1,0 +1,4 @@
+scenario,source_run,backend,ensemble_size,target_mode,pdr_mean,paper_seed_count,max_seed_pdr_delta,verification
+calibrated,results/ns3_native_calibrated_direct_utility_decision050_20eval_audit,torch_gru,2,absolute_utility,0.3556076388888888,20,0.0,exact_main_run_match
+high_mobility,results/ns3_native_high_mobility_direct_utility_decision_ablation_20eval,torch_gru,2,absolute_utility,0.2761979166666666,20,0.0,exact_main_run_match
+traffic_stress,results/ns3_native_high_load_pwm_route_decision050_20eval_audit,torch_gru,2,absolute_utility,0.4094270833333333,20,0.0,exact_main_run_match

@@ -1,11 +1,12 @@
-# Experiment Manifest: ns-3 Direct-Utility GWM
+# Experiment Manifest: PWM-Route on ns-3-Generated Traces
 
 ## Protocol
 
 - Train seeds: `420-429`
 - Evaluation seeds: `430-449`
 - Evaluation count: 20 seeds per scenario
-- Main model: `gwm_direct_utility`
+- Public method ID: `pwm_route`
+- Internal source-run ID: `gwm_direct_utility`
 - Main target: `absolute_utility`
 - Routing mode: path-level utility ranking with decision-focused preemptive switching
 - Main threshold: `decision_replace_050`
@@ -18,6 +19,11 @@ Output:
 - `results/ns3_native_direct_utility_cross_scenario_validation_20eval_final/summary.csv`
 - `results/ns3_native_direct_utility_cross_scenario_validation_20eval_final/paired_deltas.csv`
 - `results/ns3_native_direct_utility_cross_scenario_validation_20eval_final/combined_runs.csv`
+- `results/paper_figures/model_backend_manifest.csv`
+- `results/paper_figures/backend_provenance_runs.csv`
+
+The backend provenance export records `torch_gru`, ensemble size, target mode,
+and an exact per-seed PDR comparison against the 60 published main runs.
 
 Configs:
 
@@ -28,13 +34,13 @@ Configs:
 Baselines included:
 
 - `shortest_path`
-- `aodv_like`
-- `olsr_like`
-- `gpsr_like`
+- `cached_shortest`
+- `per_packet_shortest`
+- `greedy_geographic`
 - `link_lifetime`
-- `dqn_next_hop`
-- `dqn_classifier_060`
-- `dqn_hybrid_005_060`
+- `mlp_value`
+- `mlp_reg_pds`
+- `mlp_reg_hybrid`
 
 Traditional baseline outputs:
 
@@ -61,7 +67,7 @@ Purpose:
 - quantify switch success rate
 - quantify cumulative future PDR gain
 - quantify future break reduction
-- explain why GWM helps under pressure scenarios
+- explain why PWM-Route helps under pressure scenarios
 
 ## Decision Classifier Ablation
 
@@ -80,7 +86,7 @@ Scenarios:
 - `high_mobility`
 - `traffic_stress`
 
-## Core GWM Ablations
+## Core PWM-Route Ablations
 
 Outputs:
 
@@ -202,7 +208,7 @@ Tables:
 
 The strongest defensible claim is:
 
-Direct-utility GWM improves packet delivery in difficult dynamic ns-3 scenarios by learning future path utility and enabling anticipatory route switching. The gain is strongest in high-mobility and traffic-stress settings, and the method trades additional control overhead for higher delivery reliability.
+PWM-Route improves packet delivery in difficult dynamic ns-3-generated scenarios by learning future path utility and enabling anticipatory route switching. The gain is strongest in high-mobility and high-load settings, and the method trades additional simulator routing cost for higher delivery reliability.
 
 The current results should not be framed as:
 

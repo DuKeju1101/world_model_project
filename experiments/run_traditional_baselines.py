@@ -65,7 +65,11 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--scenario", required=True)
-    parser.add_argument("--routers", nargs="+", default=["aodv_like", "olsr_like", "gpsr_like", "link_lifetime"])
+    parser.add_argument(
+        "--routers",
+        nargs="+",
+        default=["cached_shortest", "per_packet_shortest", "greedy_geographic", "link_lifetime"],
+    )
     parser.add_argument("--eval-seeds", nargs="+", type=int, required=True)
     args = parser.parse_args()
     run(args.config, args.output_dir, args.scenario, args.routers, args.eval_seeds)
