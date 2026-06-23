@@ -16,10 +16,10 @@
 \def\floatpagepagefraction{1}
 \def\textpagefraction{.001}
 
-\shorttitle{Future-aware path utility routing for UAV ad hoc networks}
+\shorttitle{Future-utility supervision for UAV ad hoc routing}
 \shortauthors{Author et al.}
 
-\title[mode=title]{Future-aware path utility modeling for preemptive routing in UAV ad hoc networks}
+\title[mode=title]{Absolute future-utility supervision for preemptive world-model routing in UAV ad hoc networks}
 
 % TODO: Replace all author and affiliation placeholders before submission.
 \author[1]{First Author}[orcid=0000-0000-0000-0000]
@@ -40,14 +40,14 @@
 \cortext[1]{Corresponding author.}
 
 \begin{abstract}
-Highly dynamic flying ad hoc networks experience route failures and load changes faster than reactive routing can repair them. Present-state policies have limited ability to distinguish paths that appear similar now but diverge in future delivery performance. This paper presents path-level world-model routing (PWM-Route), which predicts the future end-to-end utility of candidate paths and uses a decision-focused classifier to trigger preemptive switching only when an alternative is likely to outperform the current route. A gated recurrent unit processes a five-step history of path, mobility, queue, and link-quality features and estimates five-step delivery, delay, break, and repair outcomes. The model is trained with ns-3-generated traffic-replay histories and evaluated under a strict seed holdout protocol using 10 training seeds and 20 unseen evaluation seeds per scenario. Across calibrated, high-mobility, and high-load scenarios, PWM-Route achieves packet delivery ratios of 0.3576, 0.2762, and 0.4089, respectively. It outperforms present-state shortest-path and supervised MLP value baselines on all paired replay seeds. Against stronger supervised MLP policies with predictive switching, the gains remain positive and significant after Holm correction in all three traffic-replay scenarios. A native ns-3 AODV FlowMonitor baseline is also reported as a protocol-level sanity check; PWM-Route is higher in the calibrated and high-load settings, while native AODV is higher in the high-mobility setting. Trace-based counterfactual analysis associates the replay improvement with more beneficial preemptive switches and larger cumulative future delivery gain. Ablations establish that anticipatory switching and absolute future-utility supervision are the main sources of improvement. The operating curve exposes an explicit reliability--routing-cost trade-off rather than claiming simultaneous dominance on every metric.
+Highly dynamic flying ad hoc networks experience route failures and load changes faster than reactive routing can repair them. This paper asks what makes a world model useful for predictive FANET routing: the model family itself, the target used to supervise future prediction, or the online decision that converts predictions into route changes. We present path-level world-model routing (PWM-Route), which predicts absolute future end-to-end utility for candidate paths and uses a decision-focused classifier to trigger preemptive switching only when an alternative is likely to outperform the current route. A gated recurrent unit processes a five-step history of path, mobility, queue, and link-quality features and estimates five-step delivery, delay, break, and repair outcomes. The model is trained with ns-3-generated traffic-replay histories and evaluated under a strict seed holdout protocol using 10 training seeds and 20 unseen evaluation seeds per scenario. The central finding is that supervision and decision timing matter more than simply adding a learned predictor: replacing absolute future-utility supervision with a relative switch-gain target reduces PDR by 2.2--3.0 percentage points, while disabling anticipatory switching reduces PDR by 1.4--3.6 percentage points. Delivery comparisons support this mechanism-level result. Across calibrated, high-mobility, and high-load scenarios, PWM-Route achieves PDRs of 0.3576, 0.2762, and 0.4089, respectively, and remains above supervised MLP predictive baselines after Holm correction in traffic-replay tests. A native ns-3 AODV FlowMonitor baseline is also reported as a protocol-level sanity check; PWM-Route is higher in the calibrated and high-load settings, while native AODV is higher in the high-mobility setting. The operating curve exposes an explicit reliability--routing-cost trade-off rather than claiming simultaneous dominance on every metric.
 \end{abstract}
 
 \begin{highlights}
-\item A path-level world model predicts five-step future route utility.
-\item A decision-focused gate triggers beneficial preemptive route switches.
+\item Absolute future-utility supervision is more stable than switch-gain labels.
+\item Anticipatory route switching is the primary source of delivery gain.
 \item Strict holdout tests use 20 unseen ns-3 seeds in three FANET scenarios.
-\item Traffic-replay delivery gains are significant across three scenarios.
+\item Baseline comparisons support the mechanism findings without claiming universal dominance.
 \end{highlights}
 
 \begin{keywords}

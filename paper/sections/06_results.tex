@@ -1,7 +1,26 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{End-to-end delivery performance}
+\subsection{Core design findings}
+
+The most important result is not only that PWM-Route improves mean PDR, but why it does so. Table~\ref{tab:core-ablation} isolates two central design choices. Disabling preemptive switching reduces PDR from 0.2762 to 0.2623 under high mobility and from 0.4094 to 0.3739 under high load. Replacing absolute future-utility supervision with a relative switch-gain target reduces PDR to 0.2460 under high mobility and 0.3878 under high load. These drops are larger than the marginal differences among strong predictive baselines, which indicates that how the predictor is supervised and how predictions are converted into anticipatory route changes are the main sources of value.
+
+\begin{table}[width=\columnwidth,cols=4,pos=t]
+\caption{Core GWM ablation results (mean PDR).}
+\label{tab:core-ablation}
+\begin{tabular*}{\tblwidth}{@{}LLLL@{}}
+\toprule
+Scenario & Direct utility & No preemptive & Switch-gain target\\
+\midrule
+High mobility & \textbf{0.2762} & 0.2623 & 0.2460\\
+High load & \textbf{0.4094} & 0.3739 & 0.3878\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+This finding shifts the interpretation from ``a world model beats a baseline'' to a more specific routing lesson: a predictive router should learn absolute future path outcomes and should be allowed to act before the current route fails. The remaining comparisons test whether this design remains competitive against present-state, supervised predictive, and protocol-level baselines.
+
+\subsection{Supporting delivery performance}
 
 Table~\ref{tab:main-results} and Fig.~\ref{fig:main-pdr} report the 20-seed traffic-replay PDR results. PWM-Route consistently outperforms shortest path and the single-frame MLP value policy. It also improves over the stronger supervised predictive policies on paired seeds in all three scenarios. Against MLP-Reg+PDS, the mean paired gains are 0.00790, 0.00547, and 0.00825 in the calibrated, high-mobility, and high-load scenarios, respectively; the corresponding Holm-adjusted $p$ values over the 15 main replay comparisons are $8.11\times10^{-4}$, $1.34\times10^{-3}$, and $5.15\times10^{-5}$. Against MLP-Reg hybrid, the paired gains are 0.00549, 0.00592, and 0.01032, with adjusted $p$ values of $2.95\times10^{-3}$, $2.95\times10^{-3}$, and $3.81\times10^{-5}$.
 
@@ -73,22 +92,7 @@ The switch-level evidence in Fig.~\ref{fig:mechanism} shows that the improvement
 \label{fig:mechanism}
 \end{figure*}
 
-\subsection{Ablation studies}
-
-Table~\ref{tab:core-ablation} isolates two central design choices. Disabling preemptive switching reduces PDR from 0.2762 to 0.2623 under high mobility and from 0.4094 to 0.3739 under high load. Replacing absolute utility with a relative switch-gain target performs even worse under high mobility and reaches only 0.3878 under high load. PWM-Route wins all 20 paired seeds in both comparisons and scenarios.
-
-\begin{table}[width=\columnwidth,cols=4,pos=t]
-\caption{Core GWM ablation results (mean PDR).}
-\label{tab:core-ablation}
-\begin{tabular*}{\tblwidth}{@{}LLLL@{}}
-\toprule
-Scenario & Direct utility & No preemptive & Switch-gain target\\
-\midrule
-High mobility & \textbf{0.2762} & 0.2623 & 0.2460\\
-High load & \textbf{0.4094} & 0.3739 & 0.3878\\
-\bottomrule
-\end{tabular*}
-\end{table}
+\subsection{Decision gate and additional ablations}
 
 The decision classifier has a scenario-dependent effect. It changes high-mobility PDR from 0.2752 to 0.2762, which is small and not significant. Under high load it raises PDR from 0.4044 to 0.4094, wins all 20 seeds, and reduces mean delay by approximately 0.00695. Thus, the classifier is most valuable when offered load makes the consequence of a switch harder to infer from path utility alone.
 

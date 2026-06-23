@@ -46,8 +46,12 @@ results directory are previews and must not be used for submission.
 
 ## Claims that are supported
 
+- The main headline should be mechanism/design insight: absolute future-utility
+  supervision is more stable than relative switch-gain labels, and anticipatory
+  switching is the primary source of delivery improvement.
 - PWM-Route significantly outperforms MLP-Reg+PDS and MLP-Reg hybrid in the
-  three traffic-replay scenarios after Holm correction.
+  three traffic-replay scenarios after Holm correction, but this is supporting
+  evidence rather than the only contribution.
 - It wins all paired replay seeds against shortest path and link-lifetime
   routing in all three scenarios.
 - Native ns-3 AODV is included as a protocol-level sanity-check baseline; it is
@@ -59,6 +63,9 @@ results directory are previews and must not be used for submission.
 ## Claims to avoid
 
 - Do not claim superiority on every metric or in every scenario.
+- Do not frame the paper primarily as "PWM-Route beats all baselines"; the
+  safer claim is what the ablations reveal about supervising and using a world
+  model for routing.
 - Do not claim that PWM-Route universally beats native AODV.
 - Do not claim that a graph encoder causes the improvement.
 - Do not describe replay heuristics as AODV, OLSR, or GPSR protocol stacks.
