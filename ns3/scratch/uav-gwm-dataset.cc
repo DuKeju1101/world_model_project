@@ -9,8 +9,10 @@
  *   mobility.csv   time,node,x,y,z,vx,vy,vz
  *   links.csv      time,src,dst,distance,rxPowerDbm,snrDb,pdr,delay,contention,reachable
  *   flow_stats.csv FlowMonitor end-to-end UDP flow stats
+ *   aodv_summary.csv Aggregate native AODV delivery, delay, throughput, and control traffic
  */
 
+#include "ns3/aodv-module.h"
 #include "ns3/applications-module.h"
 #include "ns3/core-module.h"
 #include "ns3/flow-monitor-module.h"
@@ -31,6 +33,28 @@ using namespace ns3;
 
 namespace
 {
+
+uint64_t g_aodvControlPackets = 0;
+uint64_t g_aodvControlBytes = 0;
+
+void
+CountAodvControlTx(Ptr<const Packet> packet, Ptr<Ipv4> ipv4, uint32_t interface)
+{
+    (void)ipv4;
+    (void)interface;
+    Ptr<Packet> copy = packet->Copy();
+    Ipv4Header ipv4Header;
+    if (copy->RemoveHeader(ipv4Header) == 0 || ipv4Header.GetProtocol() != 17)
+    {
+        return;
+    }
+    UdpHeader udpHeader;
+    if (copy->PeekHeader(udpHeader) > 0 && udpHeader.GetDestinationPort() == 654)
+    {
+        ++g_aodvControlPackets;
+        g_aodvControlBytes += packet->GetSize();
+    }
+}
 
 double
 DbmToMw(double dbm)
@@ -233,7 +257,16 @@ main(int argc, char* argv[])
                                  StringValue("DsssRate11Mbps"),
                                  "ControlMode",
                                  StringValue("DsssRate1Mbps"));
-    YansWifiChannelHelper channel = YansWifiChannelHelper::Default();
+    YansWifiChannelHelper channel;
+    channel.SetPropagationDelay("ns3::ConstantSpeedPropagationDelayModel");
+    channel.AddPropagationLoss("ns3::LogDistancePropagationLossModel",
+                               "Exponent",
+                               DoubleValue(2.35),
+                               "ReferenceDistance",
+                               DoubleValue(1.0),
+                               "ReferenceLoss",
+                               DoubleValue(46.67));
+    channel.AddPropagationLoss("ns3::NakagamiPropagationLossModel");
     YansWifiPhyHelper phy;
     phy.SetChannel(channel.Create());
     phy.Set("TxPowerStart", DoubleValue(txPowerDbm));
@@ -243,6 +276,8 @@ main(int argc, char* argv[])
     NetDeviceContainer devices = wifi.Install(phy, mac, nodes);
 
     InternetStackHelper internet;
+    AodvHelper aodv;
+    internet.SetRoutingHelper(aodv);
     internet.Install(nodes);
     Ipv4AddressHelper ipv4;
     ipv4.SetBase("10.1.0.0", "255.255.0.0");
@@ -278,6 +313,8 @@ main(int argc, char* argv[])
 
     FlowMonitorHelper flowmon;
     Ptr<FlowMonitor> monitor = flowmon.InstallAll();
+    Config::ConnectWithoutContext("/NodeList/*/$ns3::Ipv4L3Protocol/Tx",
+                                  MakeCallback(&CountAodvControlTx));
 
     std::ofstream mobilityCsv(outDir + "/mobility.csv");
     std::ofstream linksCsv(outDir + "/links.csv");
@@ -302,17 +339,47 @@ main(int argc, char* argv[])
     monitor->CheckForLostPackets();
     Ptr<Ipv4FlowClassifier> classifier = DynamicCast<Ipv4FlowClassifier>(flowmon.GetClassifier());
     std::ofstream flowCsv(outDir + "/flow_stats.csv");
-    flowCsv << "flowId,source,destination,txPackets,rxPackets,lostPackets,delaySum,throughputKbps\n";
+    flowCsv << "flowId,source,destination,sourcePort,destinationPort,protocol,isApplication,"
+               "txPackets,rxPackets,lostPackets,delaySum,throughputKbps\n";
+    uint64_t applicationTxPackets = 0;
+    uint64_t applicationRxPackets = 0;
+    uint64_t applicationRxBytes = 0;
+    double applicationDelaySum = 0.0;
     for (const auto& item : monitor->GetFlowStats())
     {
         Ipv4FlowClassifier::FiveTuple tuple = classifier->FindFlow(item.first);
         const FlowMonitor::FlowStats& stats = item.second;
+        const bool isApplication = tuple.protocol == 17 && tuple.destinationPort >= 9000 &&
+                                   tuple.destinationPort < 9000 + nFlows;
         const double throughputKbps =
             stats.rxBytes * 8.0 / std::max(1.0, simTime - 5.0) / 1000.0;
         flowCsv << item.first << "," << tuple.sourceAddress << "," << tuple.destinationAddress << ","
-                << stats.txPackets << "," << stats.rxPackets << "," << stats.lostPackets << ","
-                << stats.delaySum.GetSeconds() << "," << throughputKbps << "\n";
+                << tuple.sourcePort << "," << tuple.destinationPort << "," << unsigned(tuple.protocol) << ","
+                << (isApplication ? 1 : 0) << "," << stats.txPackets << "," << stats.rxPackets << ","
+                << stats.lostPackets << "," << stats.delaySum.GetSeconds() << "," << throughputKbps << "\n";
+        if (isApplication)
+        {
+            applicationTxPackets += stats.txPackets;
+            applicationRxPackets += stats.rxPackets;
+            applicationRxBytes += stats.rxBytes;
+            applicationDelaySum += stats.delaySum.GetSeconds();
+        }
     }
+    const uint64_t applicationLostPackets = applicationTxPackets - applicationRxPackets;
+    const double applicationPdr = static_cast<double>(applicationRxPackets) /
+                                  std::max<uint64_t>(applicationTxPackets, 1);
+    const double applicationAvgDelay = applicationDelaySum /
+                                       std::max<uint64_t>(applicationRxPackets, 1);
+    const double applicationThroughputKbps = applicationRxBytes * 8.0 /
+                                             std::max(1.0, simTime - 5.0) / 1000.0;
+    std::ofstream aodvCsv(outDir + "/aodv_summary.csv");
+    aodvCsv << "seed,nUavs,nFlows,simTime,txPackets,rxPackets,lostPackets,pdr,avgDelay,"
+               "throughputKbps,controlPackets,controlBytes\n";
+    aodvCsv << seed << "," << nUavs << "," << nFlows << "," << simTime << ","
+            << applicationTxPackets << "," << applicationRxPackets << ","
+            << applicationLostPackets << "," << applicationPdr << ","
+            << applicationAvgDelay << "," << applicationThroughputKbps << ","
+            << g_aodvControlPackets << "," << g_aodvControlBytes << "\n";
     Simulator::Destroy();
     return 0;
 }

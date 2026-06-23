@@ -5,15 +5,17 @@
 Do not edit numerical claims in the manuscript without checking these files:
 
 - Main 20-seed means and confidence intervals:
-  `../results/paper_figures/table_main_20seed.csv`
+  `../results/paper_figures/table_round2_traffic_replay_summary.csv`
 - Paired deltas, wins/losses/ties, and tests:
-  `../results/paper_figures/table_paired_stat_tests.csv`
+  `../results/paper_figures/table_round2_traffic_replay_paired_stats.csv`
+- Native AODV protocol baseline:
+  `../results/paper_figures/table_native_aodv_summary.csv`
 - Traditional routing comparisons:
   `../results/paper_figures/table_ad_hoc_networks_main_with_traditional.csv`
 - Traditional routing paired tests:
   `../results/paper_figures/table_ad_hoc_networks_paired_stats_with_traditional.csv`
 - Switch mechanism evidence:
-  `../results/paper_figures/table_switch_mechanism.csv`
+  `../results/paper_figures/table_round2_switch_mechanism.csv`
 - Decision-classifier ablation:
   `../results/paper_figures/table_decision_ablation_summary.csv`
 - Core GWM ablations:
@@ -27,9 +29,10 @@ Do not edit numerical claims in the manuscript without checking these files:
 
 ## Verified manuscript values
 
-- Main PDR, calibrated/high mobility/high load: `0.3556/0.2762/0.4094`.
-- MLP-Reg+PDS PDR: `0.3548/0.2714/0.4046`.
-- Paired PWM-Route minus MLP-Reg+PDS PDR under pressure: `+0.00476/+0.00485`.
+- Main PDR, calibrated/high mobility/high load: `0.3576/0.2762/0.4089`.
+- MLP-Reg+PDS PDR: `0.3497/0.2707/0.4006`.
+- Paired PWM-Route minus MLP-Reg+PDS PDR: `+0.00790/+0.00547/+0.00825`.
+- Native AODV PDR: `0.2929/0.2889/0.2577`.
 - Core no-preemptive PDR: `0.2623/0.3739`.
 - Switch-gain-target PDR: `0.2460/0.3878`.
 - High-load switches at thresholds 0.50/0.70: `406.4/115.6`.
@@ -43,11 +46,12 @@ results directory are previews and must not be used for submission.
 
 ## Claims that are supported
 
-- PWM-Route significantly outperforms MLP-Reg+PDS and MLP-Reg hybrid under high
-  mobility and high load after Holm correction.
-- It is not significantly better than MLP-Reg+PDS in the calibrated scenario.
-- It wins all paired seeds against cached shortest, per-packet shortest, and
-  greedy geographic heuristics in all three scenarios.
+- PWM-Route significantly outperforms MLP-Reg+PDS and MLP-Reg hybrid in the
+  three traffic-replay scenarios after Holm correction.
+- It wins all paired replay seeds against shortest path and link-lifetime
+  routing in all three scenarios.
+- Native ns-3 AODV is included as a protocol-level sanity-check baseline; it is
+  stronger than PWM-Route in high mobility but weaker in calibrated and high load.
 - Anticipatory switching and absolute future-utility supervision are supported
   by 20-seed ablations.
 - The method trades additional switching/simulator routing cost for higher PDR.
@@ -55,6 +59,7 @@ results directory are previews and must not be used for submission.
 ## Claims to avoid
 
 - Do not claim superiority on every metric or in every scenario.
+- Do not claim that PWM-Route universally beats native AODV.
 - Do not claim that a graph encoder causes the improvement.
 - Do not describe replay heuristics as AODV, OLSR, or GPSR protocol stacks.
 - Do not claim that increasing model size improves performance.

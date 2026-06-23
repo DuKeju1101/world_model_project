@@ -1,0 +1,5 @@
+scenario,method,positive_switches_per_run,future_pdr_gain_per_run,future_break_reduction_per_run,switch_success_rate
+High mobility,PWM-Route,90.15,6.298668678108184,3.88,0.6404973357015986
+High mobility,MLP-Reg+PDS,83.4,5.69686244269149,3.2199999999999998,0.6270676691729323
+High load,PWM-Route,292.75,27.546206846499256,15.419999999999998,0.6347571552471812
+High load,MLP-Reg+PDS,288.0,24.557326288395025,14.61,0.6162405049748583

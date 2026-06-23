@@ -1,0 +1,4 @@
+scenario,method,backend,pdr,pdr_ci95_half,avg_delay,throughput_kbps,routing_control_packets,routing_control_bytes,n
+calibrated,native_aodv,ns3_aodv_flowmonitor,0.29286120000000004,0.04257167185201446,0.12072407,36.72958,21930.1,1048946.2,20
+high_mobility,native_aodv,ns3_aodv_flowmonitor,0.288906365,0.03945995371372616,0.13146688499999998,36.233565,23612.05,1131944.8,20
+traffic_stress,native_aodv,ns3_aodv_flowmonitor,0.25772819999999996,0.02607372992328785,0.12956857,86.17085,35917.95,1742534.0,20

@@ -1,0 +1,22 @@
+scenario,scenario_label,method,backend,pdr,pdr_ci95_half,avg_delay,route_breaks,routing_cost,preemptive_switches,n
+calibrated,Calibrated,PWM-Route,torch_gru_ensemble_traffic_replay,0.3575520833333333,0.023298776665446615,0.06424083509999999,328.8,14783.9,145.4,20
+calibrated,Calibrated,MLP-Reg+PDS,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.3496527777777777,0.022531642048388003,0.06358869194999998,328.95,15077.0,179.1,20
+calibrated,Calibrated,MLP-Reg hybrid,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.35206597222222225,0.02294669631087703,0.0643589427,327.9,14994.25,166.15,20
+calibrated,Calibrated,MLP value,sklearn_mlp_regressor_traffic_replay,0.3309548611111111,0.02236894922457809,0.07016953285,337.3,14086.45,0.0,20
+calibrated,Calibrated,Shortest path,deterministic_replay_heuristic,0.3219270833333333,0.024599804305479603,0.054102210649999996,314.1,12425.05,0.0,20
+calibrated,Calibrated,Link lifetime,deterministic_replay_heuristic,0.23015624999999998,0.021484625144594923,0.09327876655,407.4,16744.25,0.0,20
+calibrated,Calibrated,Native AODV,ns3_aodv_flowmonitor,0.2928612,0.0425716718520144,0.12072407,,21930.1,0.0,20
+high_mobility,High mobility,PWM-Route,torch_gru_ensemble_traffic_replay,0.2761805555555555,0.01825971333430531,0.06249866175,353.25,14893.45,140.75,20
+high_mobility,High mobility,MLP-Reg+PDS,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.2707118055555555,0.017124017080345312,0.06192760795,356.75,14835.05,133.0,20
+high_mobility,High mobility,MLP-Reg hybrid,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.27026041666666656,0.016344170495598904,0.062414589500000006,356.25,14735.6,118.65,20
+high_mobility,High mobility,MLP value,sklearn_mlp_regressor_traffic_replay,0.2586284722222222,0.016950319069445337,0.06727045995,360.6,14059.25,0.0,20
+high_mobility,High mobility,Shortest path,deterministic_replay_heuristic,0.25324652777777773,0.01643289507311105,0.05407781075,320.5,12271.85,0.0,20
+high_mobility,High mobility,Link lifetime,deterministic_replay_heuristic,0.20083333333333328,0.015576469219822423,0.07901725055,402.0,15671.1,0.0,20
+high_mobility,High mobility,Native AODV,ns3_aodv_flowmonitor,0.288906365,0.0394599537137261,0.1314668849999999,,23612.05,0.0,20
+traffic_stress,High load,PWM-Route,torch_gru_ensemble_traffic_replay,0.408890625,0.02057874564053166,0.11618816905,761.45,44015.85,461.2,20
+traffic_stress,High load,MLP-Reg+PDS,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.400640625,0.020463374256748705,0.11837611190000001,756.9,44388.3,467.35,20
+traffic_stress,High load,MLP-Reg hybrid,sklearn_mlp+gradient_boosting_gate_traffic_replay,0.3985729166666666,0.02050781756851789,0.12083008700000002,755.8,44235.95,417.55,20
+traffic_stress,High load,MLP value,sklearn_mlp_regressor_traffic_replay,0.36859895833333334,0.01843713280305129,0.143151375,786.25,43126.4,0.0,20
+traffic_stress,High load,Shortest path,deterministic_replay_heuristic,0.3695572916666666,0.019176375939607956,0.0969133465,631.35,34499.45,0.0,20
+traffic_stress,High load,Link lifetime,deterministic_replay_heuristic,0.270484375,0.01582608301298524,0.1916335835,1009.35,52094.65,0.0,20
+traffic_stress,High load,Native AODV,ns3_aodv_flowmonitor,0.2577281999999999,0.0260737299232878,0.12956857,,35917.95,0.0,20
